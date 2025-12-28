@@ -1,0 +1,300 @@
+package templates
+
+import "fmt"
+
+
+templ Index() {
+	@SetupView()
+}
+
+templ SetupView() {
+	<div id="setup-view" class="max-w-3xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+		<div class="text-center space-y-4">
+			<h1 class="text-5xl font-extrabold tracking-tight text-base-content lg:text-6xl">
+				Targeted site <br/>
+				<span class="text-primary italic">auditing.</span>
+			</h1>
+			<p class="text-xl text-base-content/70 max-w-2xl mx-auto">
+				Discover all pages and select exactly what you want to analyze. Professional results in a few clicks.
+			</p>
+		</div>
+		<div class="card glass-card shadow-2xl border border-primary/20">
+			<div class="card-body p-8 sm:p-12 items-center text-center">
+				<div class="badge badge-primary badge-outline mb-4 px-4 py-3 font-semibold tracking-wider uppercase">
+					Discovery Phase
+				</div>
+				<form
+					hx-post="/discover"
+					hx-target="#main-content"
+					hx-swap="innerHTML"
+					hx-indicator="#discover-loading"
+					class="w-full max-w-md space-y-4"
+				>
+					<div class="form-control">
+						<label class="label"><span class="label-text font-bold text-base-content/70">Base URL</span></label>
+						<input type="url" name="url" id="target-url" placeholder="https://example.com" class="input input-bordered input-primary w-full rounded-xl bg-base-200" required value="https://example.com"/>
+					</div>
+					<div class="form-control">
+						<label class="label"><span class="label-text font-bold text-base-content/70">Report Filename</span></label>
+						<input type="text" name="filename" id="report-filename" placeholder="site_audit.pdf" class="input input-bordered input-primary w-full rounded-xl bg-base-200" value="site_audit.pdf"/>
+					</div>
+					<button type="submit" id="discover-btn" class="btn btn-primary btn-lg w-full rounded-2xl shadow-xl shadow-primary/20 text-lg font-bold group">
+						<span id="discover-text">Discover Pages</span>
+						<span id="discover-loading" class="loading loading-spinner htmx-indicator"></span>
+						<svg id="discover-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6 ml-2 transition-transform group-hover:translate-x-1">
+							<path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"></path>
+						</svg>
+					</button>
+				</form>
+			</div>
+		</div>
+	</div>
+}
+
+templ SelectionView(urls []string, filename string) {
+	<div id="selection-view" class="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
+		<div class="flex flex-col lg:flex-row justify-between items-center bg-base-100 p-8 rounded-3xl shadow-lg border border-base-200 gap-6">
+			<div>
+				<h2 class="text-3xl font-black text-base-content">Pages Discovered</h2>
+				<p class="text-base-content/60">Select pages and configure audit settings.</p>
+			</div>
+			<div class="flex gap-3">
+				<button onclick="document.querySelectorAll('.page-checkbox').forEach(cb => cb.checked = true)" class="btn btn-ghost border-base-300 rounded-xl">Select All</button>
+				<button
+					hx-post="/analyze"
+					hx-include="#selection-form"
+					hx-target="#main-content"
+					hx-swap="innerHTML"
+					class="btn btn-primary rounded-xl px-10 shadow-lg shadow-primary/30"
+				>Start Audit</button>
+			</div>
+		</div>
+
+		<form id="selection-form" class="space-y-8">
+			<input type="hidden" name="filename" value={ filename }/>
+			
+			<!-- Settings Accordion -->
+			<div class="collapse collapse-arrow bg-base-100 border border-base-200 rounded-3xl shadow-xl">
+				<input type="checkbox" /> 
+				<div class="collapse-title text-xl font-bold p-6">
+					Audit Settings
+					<span class="text-sm font-normal opacity-50 ml-2">(Configure elements and properties)</span>
+				</div>
+				<div class="collapse-content px-6 pb-6">
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+						<!-- HTML Elements -->
+						<div class="space-y-4">
+							<h3 class="text-sm uppercase tracking-widest font-black text-primary">HTML Elements</h3>
+							<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+								for _, el := range []string{"input", "textarea", "select", "img", "svg", "button", "a", "h1", "h2", "h3", "h4", "h5", "h6", "span", "div", "section", "p", "details", "summary", "label", "header", "footer", "nav", "main", "sidebar", "article", "aside", "body", "caption", "col", "colgroup", "dd", "dfn", "dialog", "dt", "figcaption", "figure", "footer", "form", "hgroup", "head", "header", "hr", "html", "iframe", "img", "input", "ins", "kbd", "keygen", "label", "legend", "li", "link", "main", "map", "mark", "menu", "meta", "meter", "nav", "noscript", "object", "ol", "optgroup", "option", "output", "p", "param", "pre", "progress", "q", "rp", "rt", "ruby", "s", "samp", "script", "section", "select", "small", "source", "span", "strong", "style", "sub", "summary", "sup", "table", "tbody", "td", "textarea", "tfoot", "th", "thead", "time", "title", "tr", "track", "u", "ul", "var", "video", "wbr"} {
+									<label class="label cursor-pointer justify-start gap-3 hover:bg-base-200 rounded-lg px-2 transition-colors">
+										<input type="checkbox" name="elements" value={ el } class="checkbox checkbox-xs checkbox-primary" checked />
+										<span class="label-text font-mono text-xs">{ el }</span>
+									</label>
+								}
+							</div>
+						</div>
+						<!-- CSS Properties -->
+						<div class="space-y-6">
+							<div class="space-y-4">
+								<h3 class="text-sm uppercase tracking-widest font-black text-secondary">Audit Properties</h3>
+								<div class="space-y-1">
+									for _, prop := range []string{"padding", "margin", "outline", "border", "border-color", "color", "background"} {
+										<label class="label cursor-pointer justify-start gap-4 hover:bg-base-200 rounded-lg px-2 transition-colors">
+											<input type="checkbox" name="properties" value={ prop } class="checkbox checkbox-sm checkbox-secondary" checked />
+											<span class="label-text font-bold capitalize">{ prop }</span>
+										</label>
+									}
+								</div>
+							</div>
+							
+							<div class="space-y-4 pt-4 border-t border-base-200">
+								<h3 class="text-sm uppercase tracking-widest font-black text-accent">Color Format</h3>
+								<div class="flex flex-wrap gap-4">
+									<label class="label cursor-pointer gap-2 bg-base-200/50 px-4 py-2 rounded-xl hover:bg-base-200 transition-colors">
+										<input type="radio" name="colorFormat" value="hex" class="radio radio-xs radio-accent" checked />
+										<span class="label-text font-bold">HEX</span>
+									</label>
+									<label class="label cursor-pointer gap-2 bg-base-200/50 px-4 py-2 rounded-xl hover:bg-base-200 transition-colors">
+										<input type="radio" name="colorFormat" value="rgb" class="radio radio-xs radio-accent" />
+										<span class="label-text font-bold">RGB</span>
+									</label>
+									<label class="label cursor-pointer gap-2 bg-base-200/50 px-4 py-2 rounded-xl hover:bg-base-200 transition-colors">
+										<input type="radio" name="colorFormat" value="both" class="radio radio-xs radio-accent" />
+										<span class="label-text font-bold">Both</span>
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Page Table -->
+			<div class="card bg-base-100 shadow-xl rounded-3xl border border-base-200 overflow-hidden">
+				<div class="overflow-x-auto">
+					<table class="table table-zebra w-full">
+						<thead>
+							<tr class="bg-base-200">
+								<th class="w-16">
+									<input type="checkbox" id="master-checkbox" class="checkbox checkbox-primary" onclick="document.querySelectorAll('.page-checkbox').forEach(cb => cb.checked = this.checked)"/>
+								</th>
+								<th class="text-sm uppercase tracking-widest font-bold opacity-60">URL Path</th>
+								<th class="text-sm uppercase tracking-widest font-bold opacity-60 text-right">Status</th>
+							</tr>
+						</thead>
+						<tbody id="page-list-body">
+							for _, url := range urls {
+								<tr>
+									<td><input type="checkbox" name="urls" class="checkbox checkbox-primary page-checkbox" value={ url }/></td>
+									<td class="font-mono text-sm max-w-md truncate text-base-content">{ url }</td>
+									<td class="text-right"><span class="badge badge-ghost badge-sm font-bold opacity-50">READY</span></td>
+								</tr>
+							}
+							if len(urls) == 0 {
+								<tr><td colspan="3" class="text-center p-8 text-base-content/40">No internal links found on this page.</td></tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</form>
+	</div>
+}
+
+templ ProgressView(hostname string) {
+	<div id="progress-view" class="space-y-8 animate-in fade-in duration-500" hx-ext="sse" sse-connect="/events">
+		<div class="flex flex-col lg:flex-row justify-between items-center bg-base-100 p-6 rounded-3xl shadow-lg border border-base-200">
+			<div class="flex items-center gap-4 mb-4 lg:mb-0">
+				<div class="bg-primary/20 p-3 rounded-2xl">
+					<span class="loading loading-ring loading-lg text-primary"></span>
+				</div>
+				<div>
+					<h2 class="text-2xl font-bold text-base-content" id="current-status">Initiating Detailed Audit...</h2>
+					<div class="flex items-center gap-2 mt-1">
+						<span class="badge badge-primary badge-sm font-mono truncate max-w-xs" id="active-domain">{ hostname }</span>
+						<span class="text-base-content/40 text-xs uppercase font-bold tracking-tighter">Scanning</span>
+					</div>
+				</div>
+			</div>
+			<button hx-post="/stop" hx-target="body" class="btn btn-error btn-outline rounded-2xl px-8 hover:btn-error">
+				<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 mr-2">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z"></path>
+				</svg>
+				Abrupt Stop
+			</button>
+		</div>
+		<!-- Stats Grid -->
+		<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+			<!-- Pages Radial -->
+			<div class="card bg-base-100 shadow-xl rounded-3xl border border-base-200 overflow-visible">
+				<div class="card-body items-center text-center p-8" sse-swap="page-stats">
+					@PageStats(0, 0, 0)
+				</div>
+			</div>
+			<!-- Elements Radial -->
+			<div class="card bg-base-100 shadow-xl rounded-3xl border border-base-200 overflow-visible">
+				<div class="card-body items-center text-center p-8" sse-swap="element-stats">
+					@ElementStats(0)
+				</div>
+			</div>
+			<!-- Overall Progress Radial -->
+			<div class="card bg-base-100 shadow-xl rounded-3xl border border-base-200 overflow-visible">
+				<div class="card-body items-center text-center p-8" sse-swap="overall-stats">
+					@OverallStats(0)
+				</div>
+			</div>
+		</div>
+		<div class="relative pt-1 font-mono text-[10px] text-primary/40 uppercase tracking-widest font-black mb-1 px-2">Main Progress Tracker</div>
+		<div id="main-progress-container" sse-swap="main-progress">
+			@MainProgress(0)
+		</div>
+		<div class="card bg-base-100 shadow-xl rounded-3xl border border-base-200 overflow-hidden">
+			<div class="card-body p-0">
+				<div class="bg-base-200/50 p-6 border-b border-base-300 flex justify-between items-center">
+					<h3 class="text-lg font-bold flex items-center gap-2">Live Timeline</h3>
+					<span class="badge badge-sm badge-outline text-xs uppercase tracking-widest font-bold">Encrypted Stream</span>
+				</div>
+				<div id="activity-log" class="max-h-[500px] overflow-y-auto divide-y divide-base-200 px-2" sse-swap="log" hx-swap="afterbegin">
+					<div id="log-placeholder" class="p-8 text-center text-base-content/40 italic">Waiting for crawler to initialize...</div>
+				</div>
+			</div>
+		</div>
+		<div sse-swap="done" hx-target="#main-content" hx-swap="innerHTML"></div>
+	</div>
+}
+
+templ PageStats(current, total, percent int) {
+	<div class="radial-progress text-primary border-4 border-primary/10 mb-4" id="pages-radial" style={ templ.SafeCSS(fmt.Sprintf("--value:%d; --size:8rem; --thickness: 8px;", percent)) } role="progressbar">
+		<div class="flex flex-col items-center">
+			<span id="stat-pages-count" class="text-2xl font-black">{ fmt.Sprint(current) }</span>
+			<span id="stat-pages-total" class="text-xs opacity-50 font-bold">/ { fmt.Sprint(total) }</span>
+		</div>
+	</div>
+	<h3 class="text-sm font-bold uppercase tracking-widest text-base-content/60">Pages Audited</h3>
+	<p class="text-xs opacity-40 mt-1">Real-time progress</p>
+}
+
+templ ElementStats(count int) {
+	<div class="radial-progress text-secondary border-4 border-secondary/10 mb-4" id="elements-radial" style={ templ.SafeCSS(fmt.Sprintf("--value:%d; --size:8rem; --thickness: 8px;", count % 100)) } role="progressbar">
+		<span id="stat-elements" class="text-3xl font-black">{ fmt.Sprint(count) }</span>
+	</div>
+	<h3 class="text-sm font-bold uppercase tracking-widest text-base-content/60">Elements Captured</h3>
+	<p class="text-xs opacity-40 mt-1">Total components</p>
+}
+
+templ OverallStats(percent int) {
+	<div class="radial-progress text-info border-4 border-info/10 mb-4" id="progress-radial" style={ templ.SafeCSS(fmt.Sprintf("--value:%d; --size:8rem; --thickness: 8px;", percent)) } role="progressbar">
+		<span id="stat-progress-val" class="text-2xl font-black">{ fmt.Sprint(percent) }%</span>
+	</div>
+	<h3 class="text-sm font-bold uppercase tracking-widest text-base-content/60">Overall Status</h3>
+	<p class="text-xs opacity-40 mt-1">Session completion</p>
+}
+
+templ MainProgress(percent int) {
+	<progress class="progress progress-primary w-full h-4 rounded-full shadow-inner" value={ fmt.Sprint(percent) } max="100" id="main-progress-bar"></progress>
+}
+
+templ LogEntry(msgType, message string, current int) {
+	<div class="p-4 px-6 hover:bg-base-200/50 transition-colors flex items-center justify-between group animate-in slide-in-from-left-2 duration-300">
+		if msgType == "page" {
+			<div class="flex items-center gap-4 overflow-hidden">
+				<div class="badge badge-primary badge-sm font-mono p-3">PAGE { fmt.Sprint(current) }</div>
+				<div class="flex flex-col overflow-hidden">
+					<span class="font-bold text-base-content truncate max-w-md">{ message }</span>
+					<span class="text-xs text-base-content/50 truncate">{ message }</span>
+				</div>
+			</div>
+			<a href={ templ.URL(message) } target="_blank" class="btn btn-ghost btn-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">Visit</a>
+		} else if msgType == "progress" {
+			<div class="flex items-center gap-4">
+				<div class="badge badge-info badge-sm font-mono p-3">INFO</div>
+				<span class="text-sm font-medium text-info">{ message }</span>
+			</div>
+		} else if msgType == "error" {
+			<div class="flex items-center gap-4">
+				<div class="badge badge-error badge-sm font-mono p-3">ERROR</div>
+				<span class="text-sm font-bold text-error">{ message }</span>
+			</div>
+		}
+	</div>
+}
+
+templ CompletionView(message, filename string) {
+	<div id="completion-view" class="max-w-2xl mx-auto animate-in fade-in zoom-in duration-500">
+		<div class="card bg-success text-success-content shadow-2xl rounded-3xl">
+			<div class="card-body p-10 items-center text-center">
+				<div class="bg-white/20 p-4 rounded-full mb-4">
+					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-12 h-12">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path>
+					</svg>
+				</div>
+				<h2 class="card-title text-4xl font-black mb-2 tracking-tight uppercase">Audit File Ready</h2>
+				<p id="completion-message" class="text-xl font-medium mb-8 opacity-90">{ message }</p>
+				<div class="card-actions w-full">
+					<a href={ templ.URL(fmt.Sprintf("/download?file=%s", filename)) } class="btn btn-block btn-ghost bg-white/10 border-white/20 hover:bg-white/20 rounded-2xl text-lg h-16">Download & New Scan</a>
+				</div>
+			</div>
+		</div>
+	</div>
+}
